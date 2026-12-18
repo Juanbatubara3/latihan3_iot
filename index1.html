@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Monitoring Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #123b65;
+            color: white;
+            padding: 25px 7%;
+        }
+
+        header h1 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbdcf0;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1150px;
+            margin: 30px auto;
+        }
+
+        .top-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .top-info h2 {
+            font-size: 21px;
+        }
+
+        .connection {
+            background: #fff;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            background: #f59e0b;
+            border-radius: 50%;
+            margin-right: 7px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+            border: 1px solid #e5eaf1;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 25px;
+            background: #eff6ff;
+        }
+
+        .card h3 {
+            font-size: 15px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .value {
+            font-size: 34px;
+            font-weight: bold;
+            color: #123b65;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .status-box {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .status-on {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .status-off {
+            color: #64748b;
+            background: #e2e8f0;
+        }
+
+        .status-warning {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        .sensor-info {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            margin-top: 22px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
+        }
+
+        .sensor-info h3 {
+            margin-bottom: 15px;
+            font-size: 17px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row span:first-child {
+            color: #64748b;
+        }
+
+        .info-row span:last-child {
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                width: 92%;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .value {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>IoT Monitoring Dashboard</h1>
+    <p>Monitoring Suhu, Kelembapan, Cahaya dan Gerakan Berbasis ESP32</p>
+</header>
+
+<div class="container">
+
+    <div class="top-info">
+        <h2>Sensor Monitoring</h2>
+
+        <div class="connection" id="connection">
+            <span class="status-dot" id="connectionDot"></span>
+            Menghubungkan...
+        </div>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-top">
+                <h3>Temperature</h3>
+                <div class="icon">🌡️</div>
+            </div>
+
+            <div class="value" id="suhu">-- °C</div>
+            <div class="description">Suhu lingkungan dari sensor DHT22</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <h3>Humidity</h3>
+                <div class="icon">💧</div>
+            </div>
+
+            <div class="value" id="kelembapan">-- %</div>
+            <div class="description">Kelembapan udara dari sensor DHT22</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <h3>Light Intensity</h3>
+                <div class="icon">☀️</div>
+            </div>
+
+            <div class="value" id="cahaya">--</div>
+            <div class="description">Nilai analog ADC dari sensor LDR (0–4095)</div>
+
+            <div class="status-box" id="kondisi_cahaya">
+                Menunggu data
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <h3>Motion Detection</h3>
+                <div class="icon">🚶</div>
+            </div>
+
+            <div class="value" id="gerakan">--</div>
+            <div class="description">Deteksi gerakan dari sensor PIR</div>
+
+            <div class="status-box" id="status_gerakan">
+                Menunggu data
+            </div>
+        </div>
+
+    </div>
+
+    <div class="sensor-info">
+
+        <h3>Informasi Sistem</h3>
+
+        <div class="info-row">
+            <span>Perangkat</span>
+            <span>ESP32</span>
+        </div>
+
+        <div class="info-row">
+            <span>Sensor Suhu</span>
+            <span>DHT22</span>
+        </div>
+
+        <div class="info-row">
+            <span>Sensor Cahaya</span>
+            <span>LDR</span>
+        </div>
+
+        <div class="info-row">
+            <span>Sensor Gerakan</span>
+            <span>PIR</span>
+        </div>
+
+        <div class="info-row">
+            <span>Database</span>
+            <span>Firebase Realtime Database</span>
+        </div>
+
+        <div class="info-row">
+            <span>Last Update</span>
+            <span id="lastUpdate">Belum ada data</span>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    IoT Monitoring Dashboard | ESP32 MicroPython | Firebase
+</div>
+
+<script type="module">
+
+    import { initializeApp } from
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+        getDatabase,
+        ref,
+        onValue
+    } from
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+    // FIREBASE CONFIGURATION
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBHluSZmoLD4u38XMkFPJZd8TqR45pGQZs",
+        authDomain: "iot-projectkel.firebaseapp.com",
+        databaseURL: "https://iot-projectkel-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "iot-projectkel",
+        storageBucket: "iot-projectkel.firebasestorage.app",
+        messagingSenderId: "69287943003",
+        appId: "1:69287943003:web:46e9c3d6db136ace88987e"
+    };
+
+
+    // INITIALIZE FIREBASE
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+
+    // DATABASE PATH
+
+    const sensorRef = ref(
+        database,
+        "test/mqttfirebase/task3"
+    );
+
+
+    // CONNECTION STATUS
+
+    function setConnection(status, message) {
+        document.getElementById("connection").textContent = message;
+
+        const dot = document.getElementById("connectionDot");
+
+        if (dot) {
+            dot.style.background = status;
+        }
+    }
+
+
+    // UPDATE DASHBOARD
+
+    onValue(
+        sensorRef,
+
+        (snapshot) => {
+
+            const data = snapshot.val();
+
+            if (!data) {
+                setConnection("#f59e0b", "Menunggu data sensor");
+                return;
+            }
+
+            // TEMPERATURE
+
+            document.getElementById("suhu").textContent =
+                Number(data.suhu).toFixed(1) + " °C";
+
+
+            // HUMIDITY
+
+            document.getElementById("kelembapan").textContent =
+                Number(data.kelembapan).toFixed(1) + " %";
+
+
+            // LIGHT INTENSITY
+
+            document.getElementById("cahaya").textContent =
+                data.cahaya_adc;
+
+
+            // LIGHT CONDITION
+
+            const lightElement =
+                document.getElementById("kondisi_cahaya");
+
+            lightElement.textContent =
+                data.kondisi_cahaya || "--";
+
+            lightElement.className =
+                "status-box " +
+                (data.kondisi_cahaya === "Terang"
+                    ? "status-on"
+                    : "status-warning");
+
+
+            // MOTION DETECTION
+
+            const motionElement =
+                document.getElementById("gerakan");
+
+            motionElement.textContent =
+                data.gerakan == 1 ? "AKTIF" : "TIDAK AKTIF";
+
+
+            const motionStatus =
+                document.getElementById("status_gerakan");
+
+            motionStatus.textContent =
+                data.status_gerakan || "--";
+
+            motionStatus.className =
+                "status-box " +
+                (data.gerakan == 1
+                    ? "status-warning"
+                    : "status-off");
+
+
+            // LAST UPDATE
+
+            document.getElementById("lastUpdate").textContent =
+                new Date().toLocaleTimeString("id-ID");
+
+
+            // CONNECTION SUCCESS
+
+            setConnection("#16a34a", "Database Terhubung");
+
+        },
+
+        (error) => {
+
+            console.error("Firebase error:", error);
+
+            setConnection("#dc2626", "Koneksi Database Gagal");
+
+            document.getElementById("lastUpdate").textContent =
+                error.message;
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
